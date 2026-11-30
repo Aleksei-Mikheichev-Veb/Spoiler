@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { ScheduledEpisode, UpdatesResponse } from "@/app/api/updates/route";
+import { SafeImage } from "@/components/SafeImage";
 import { DAY, dayLabel, startOfDay } from "@/lib/dates";
 import type { TitleInfo } from "@/lib/progress";
 
@@ -106,15 +106,11 @@ function CalendarRow({
           className="flex min-w-0 flex-1 items-center gap-3"
         >
           <div className="relative h-12 w-8 shrink-0 overflow-hidden rounded bg-white/5">
-            {title.posterUrl && (
-              <Image
-                src={title.posterUrl}
-                alt=""
-                fill
-                sizes="32px"
-                className="object-cover"
-              />
-            )}
+            <SafeImage
+              src={title.posterUrl}
+              sizes="32px"
+              className="object-cover"
+            />
           </div>
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-semibold">{title.name}</span>

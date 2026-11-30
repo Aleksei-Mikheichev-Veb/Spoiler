@@ -4,11 +4,12 @@
 import { createLocalStore } from "@/lib/local-store";
 import { getProgressMap, type TitleInfo } from "@/lib/progress";
 
-export type Status = "want" | "watching" | "done" | "dropped";
+export type Status = "want" | "watching" | "paused" | "done" | "dropped";
 
 export const STATUS_LABELS: Record<Status, string> = {
   want: "Хочу посмотреть",
   watching: "Смотрю",
+  paused: "Отложено",
   done: "Просмотрено",
   dropped: "Бросил",
 };
@@ -34,6 +35,9 @@ export interface LibraryEntry extends TitleInfo {
   order: number;
   // Моя оценка от 1 до 10
   rating?: number;
+  // Номер звуковой дорожки / перевода на ТВ (1, 2, 3…) и необязательная заметка
+  audioTrack?: number;
+  audioNote?: string;
   updatedAt: number;
 }
 
@@ -89,17 +93,26 @@ export function addToLibrary(
   });
 }
 
-// Оценка значит «смотрел»: чего нет в списках и что было в «Хочу посмотреть»,
-// попадает в «Просмотрено», а если стоит метка — в «Смотрю».
+// Оценка значит «смотрел»:
+// - для фильма без метки времени (из пустого или «Хочу посмотреть») → «Просмотрено»;
+// - для сериала → в «Просмотрено» только если явно досмотрен финал и новых серий не ждут
+//   (isFinished), иначе → «Смотрю», чтобы не прятать незавершённый сериал молча.
 // Остальные статусы оценка не меняет. undefined убирает оценку.
 export function setRating(
   title: TitleInfo,
   summary: string,
   rating: number | undefined,
+  options?: { isFinished?: boolean },
 ) {
   const current = entriesStore.get()[title.id];
-  // Есть метка серии или времени — значит, ещё смотрит, а не досмотрел
-  const afterRating: Status = getProgressMap()[title.id] ? "watching" : "done";
+  const hasProgress = Boolean(getProgressMap()[title.id]);
+  const afterRating: Status = title.isSeries
+    ? options?.isFinished
+      ? "done"
+      : "watching"
+    : hasProgress
+      ? "watching"
+      : "done";
   if (!current) {
     if (rating === undefined) return;
     addToLibrary(title, afterRating, summary);
@@ -115,6 +128,25 @@ export function setRating(
 
 export function setStatus(titleId: number, status: Status) {
   update(titleId, { status });
+}
+
+export function setAudio(
+  titleId: number,
+  audioTrack: number | undefined,
+  audioNote: string | undefined,
+) {
+  const note = audioNote?.trim() || undefined;
+  update(titleId, { audioTrack, audioNote: note });
+}
+
+export function formatAudio(
+  audioTrack?: number,
+  audioNote?: string,
+): string {
+  const parts: string[] = [];
+  if (audioTrack) parts.push(`Перевод ${audioTrack}`);
+  if (audioNote?.trim()) parts.push(audioNote.trim());
+  return parts.join(" · ");
 }
 
 export function toggleCompany(titleId: number, companyId: string) {
@@ -221,14 +253,13 @@ export function markAsDone(title: TitleInfo, summary?: string) {
   }
 }
 
-// «В очередь»: начатый, но отложенный сериал (или фильм) уходит в конец
-// очереди «Хочу посмотреть». Метка серии при этом остаётся.
-export function moveToQueue(title: TitleInfo, summary?: string) {
+// «Отложить»: начатый, но поставленный на паузу сериал (или фильм)
+// переходит в «Отложено». Метка серии/времени при этом сохраняется.
+export function pauseWatching(title: TitleInfo, summary?: string) {
   const entries = entriesStore.get();
-  const lastOrder = Math.max(0, ...Object.values(entries).map((e) => e.order));
   if (!entries[title.id]) {
-    addToLibrary(title, "want", summary);
+    addToLibrary(title, "paused", summary);
     return;
   }
-  update(title.id, { status: "want", order: lastOrder + 1 });
+  update(title.id, { status: "paused" });
 }

@@ -15,6 +15,7 @@ export function SearchForm({
         name="q"
         defaultValue={defaultValue}
         autoFocus={autoFocus}
+        autoComplete="off"
         placeholder={
           compact ? "Найти фильм или сериал" : "Фильм или сериал"
         }

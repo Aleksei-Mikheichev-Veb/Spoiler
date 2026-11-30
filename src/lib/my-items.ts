@@ -23,6 +23,8 @@ export interface Item extends TitleInfo {
   summary?: string;
   order: number;
   rating?: number;
+  audioTrack?: number;
+  audioNote?: string;
   progress?: Progress;
 }
 

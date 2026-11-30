@@ -121,6 +121,12 @@ export function FranchisePanel({
 
             <FeedbackButton
               context={`вселенная «${franchise.name}», страница «${film.name}»`}
+              meta={{
+                titleId: filmId,
+                mark: seenThis
+                  ? `фильм ${film.order} (просмотрен)`
+                  : `перед фильмом ${film.order}`,
+              }}
             />
 
             <p className="text-xs text-white/35">

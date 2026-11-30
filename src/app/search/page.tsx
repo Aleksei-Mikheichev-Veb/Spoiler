@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/SafeImage";
 import { SearchForm } from "@/components/SearchForm";
+import { SearchHistory } from "@/components/SearchHistory";
 import { searchTitles, TYPE_LABELS } from "@/lib/poiskkino";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default async function SearchPage({
     <div className="flex flex-col gap-6">
       {/* Пришли из вкладки «Поиск» с пустой строкой — сразу ставим курсор */}
       <SearchForm defaultValue={query} autoFocus={!query} />
+      <SearchHistory query={query} />
 
       {query && results.length === 0 && (
         <p className="text-white/60">По запросу «{query}» ничего не нашлось.</p>
@@ -34,15 +36,11 @@ export default async function SearchPage({
               className="flex gap-4 rounded-xl border border-white/10 p-3 transition hover:border-amber-400/50 hover:bg-white/5"
             >
               <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-white/5">
-                {item.poster?.previewUrl && (
-                  <Image
-                    src={item.poster.previewUrl}
-                    alt=""
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                )}
+                <SafeImage
+                  src={item.poster?.previewUrl}
+                  sizes="64px"
+                  className="object-cover"
+                />
               </div>
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="font-semibold">

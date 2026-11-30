@@ -20,12 +20,13 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ratingColor } from "@/components/RatingControl";
+import { SafeImage } from "@/components/SafeImage";
 import {
   addCompany,
+  formatAudio,
   removeCompany,
   removeFromLibrary,
   renameCompany,
@@ -209,7 +210,7 @@ export function SubTabs<T extends string>({
   return (
     <div
       role="tablist"
-      className="flex overflow-x-auto rounded-xl border border-white/10 p-1 sm:w-fit"
+      className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 p-1 sm:flex sm:w-fit sm:gap-0"
     >
       {tabs.map((tab) => (
         <button
@@ -218,7 +219,7 @@ export function SubTabs<T extends string>({
           role="tab"
           aria-selected={value === tab.id}
           onClick={() => onChange(tab.id)}
-          className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition sm:flex-none sm:px-4 ${
+          className={`min-w-0 truncate rounded-lg px-2.5 py-2 text-center text-sm transition last:odd:col-span-2 sm:px-4 sm:last:odd:col-span-1 ${
             value === tab.id
               ? "bg-amber-400 font-semibold text-black"
               : "text-white/60 hover:text-white"
@@ -252,7 +253,7 @@ export function Section({
           {action}
         </div>
       )}
-      <ul className="grid gap-3 sm:grid-cols-2">{children}</ul>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</ul>
     </section>
   );
 }
@@ -334,7 +335,7 @@ function SortableCard({ item, position }: { item: Item; position: number }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-2 rounded-xl border bg-background p-2 pr-3 ${
+      className={`flex min-w-0 items-center gap-2 rounded-xl border bg-background p-2 pr-3 ${
         isDragging
           ? "relative z-10 border-amber-400/60 shadow-2xl"
           : "border-white/10"
@@ -386,7 +387,7 @@ export function Card({
 }) {
   return (
     <li
-      className={`flex items-center gap-3 rounded-xl border p-3 ${
+      className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 ${
         highlight ? "border-amber-400/50 bg-amber-400/5" : "border-white/10"
       }`}
     >
@@ -414,21 +415,18 @@ function CardBody({
   // Подпись «фильм» / «сериал» — только там, где они вперемешку
   showKind?: boolean;
 }) {
+  const audio = formatAudio(item.audioTrack, item.audioNote);
   return (
     <Link
       href={`/title/${item.id}`}
       className="flex min-w-0 flex-1 items-center gap-3"
     >
       <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-md bg-white/5">
-        {item.posterUrl && (
-          <Image
-            src={item.posterUrl}
-            alt=""
-            fill
-            sizes="44px"
-            className="object-cover"
-          />
-        )}
+        <SafeImage
+          src={item.posterUrl}
+          sizes="44px"
+          className="object-cover"
+        />
       </div>
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-semibold">
@@ -437,14 +435,21 @@ function CardBody({
             <span className="font-normal text-white/40"> ({item.year})</span>
           ) : null}
         </span>
-        {(showKind || item.rating) && (
-          <span className="text-xs uppercase tracking-wide text-white/35">
+        {(showKind || item.rating || audio) && (
+          <span className="truncate text-xs uppercase tracking-wide text-white/35">
             {showKind && (item.isSeries ? "сериал" : "фильм")}
             {item.rating ? (
               <span
                 className={`font-bold normal-case tracking-normal ${showKind ? "ml-2" : ""} ${ratingColor(item.rating)}`}
               >
                 ★ {item.rating}
+              </span>
+            ) : null}
+            {audio ? (
+              <span
+                className={`normal-case tracking-normal text-white/50 ${showKind || item.rating ? "ml-2" : ""}`}
+              >
+                🎙 {audio}
               </span>
             ) : null}
           </span>

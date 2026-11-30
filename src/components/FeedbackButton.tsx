@@ -10,9 +10,20 @@ const TYPES = [
   "Другое",
 ] as const;
 
+export interface FeedbackMeta {
+  titleId?: number | string;
+  mark?: string;
+}
+
 // «Нашли ошибку?» — форма отзыва. Отправляется в Telegram владельцу
 // через /api/feedback (токен бота хранится только на сервере).
-export function FeedbackButton({ context }: { context: string }) {
+export function FeedbackButton({
+  context,
+  meta,
+}: {
+  context: string;
+  meta?: FeedbackMeta;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -24,16 +35,24 @@ export function FeedbackButton({ context }: { context: string }) {
       >
         Нашли ошибку или есть идея?
       </button>
-      {open && <FeedbackDialog context={context} onClose={() => setOpen(false)} />}
+      {open && (
+        <FeedbackDialog
+          context={context}
+          meta={meta}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
 
 function FeedbackDialog({
   context,
+  meta,
   onClose,
 }: {
   context: string;
+  meta?: FeedbackMeta;
   onClose: () => void;
 }) {
   const textId = useId();
@@ -54,6 +73,7 @@ function FeedbackDialog({
           type,
           text,
           context,
+          meta,
           page: window.location.href,
         }),
       });
@@ -113,7 +133,9 @@ function FeedbackDialog({
           >
             <div>
               <h3 className="text-lg font-semibold">Нашли ошибку?</h3>
-              <p className="text-sm text-white/50">{context}</p>
+              <p className="text-sm text-white/50">
+                {[context, meta?.mark].filter(Boolean).join(" · ")}
+              </p>
             </div>
 
             <div className="flex flex-wrap gap-2">

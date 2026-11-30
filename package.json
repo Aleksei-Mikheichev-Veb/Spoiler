@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "photos": "node scripts/download-photos.mjs",
-    "check:recaps": "node scripts/check-recaps.mjs"
+    "check:recaps": "node scripts/check-recaps.mjs",
+    "recap:audit": "node scripts/recap-audit.mjs",
+    "recap:fetch": "node --env-file=.env.local scripts/recap-fetch.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

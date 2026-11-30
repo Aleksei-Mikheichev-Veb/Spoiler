@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/SafeImage";
 import { TYPE_LABELS } from "@/lib/poiskkino";
 import type { RelatedItem } from "@/lib/related";
 
@@ -16,15 +16,12 @@ export function RelatedTitles({ items }: { items: RelatedItem[] }) {
               <div
                 className={`relative aspect-[2/3] overflow-hidden rounded-xl bg-white/5 ${item.current ? "ring-2 ring-amber-400/70" : ""}`}
               >
-                {item.posterUrl && (
-                  <Image
-                    src={item.posterUrl}
-                    alt={item.name}
-                    fill
-                    sizes="128px"
-                    className="object-cover"
-                  />
-                )}
+                <SafeImage
+                  src={item.posterUrl}
+                  alt={item.name}
+                  sizes="128px"
+                  className="object-cover"
+                />
               </div>
               <div className="flex flex-col gap-0.5 text-sm">
                 <span className="font-semibold leading-snug">{item.name}</span>

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CharacterGrid } from "@/components/Characters";
 import { FranchisePanel } from "@/components/FranchisePanel";
 import { ListControls } from "@/components/ListControls";
 import { RatingControl } from "@/components/RatingControl";
 import { RecapPanel } from "@/components/RecapPanel";
+import { RecentTitleTracker } from "@/components/RecentTitleTracker";
 import { RelatedTitles } from "@/components/RelatedTitles";
+import { RequestRecapPanel } from "@/components/RequestRecapPanel";
+import { SafeImage } from "@/components/SafeImage";
 import { SeasonsList } from "@/components/SeasonsList";
 import { TitleProgress } from "@/components/TitleProgress";
 import { WhereToWatch } from "@/components/WhereToWatch";
@@ -97,18 +99,16 @@ export default async function TitlePage({ params }: Props) {
 
   return (
     <article className="flex flex-col gap-10">
+      <RecentTitleTracker title={titleInfo} />
       <section className="flex flex-col gap-6 sm:flex-row">
         <div className="relative aspect-[2/3] w-48 shrink-0 self-start overflow-hidden rounded-2xl bg-white/5">
-          {title.poster?.url && (
-            <Image
-              src={title.poster.url}
-              alt={title.name ?? ""}
-              fill
-              sizes="192px"
-              className="object-cover"
-              priority
-            />
-          )}
+          <SafeImage
+            src={title.poster?.url}
+            alt={title.name ?? ""}
+            sizes="192px"
+            className="object-cover"
+            priority
+          />
         </div>
         <div className="flex flex-col gap-3">
           <h1 className="text-3xl font-bold">
@@ -147,8 +147,18 @@ export default async function TitlePage({ params }: Props) {
               {title.description}
             </p>
           )}
-          <RatingControl title={titleInfo} summary={summary} />
-          <ListControls title={titleInfo} summary={summary} />
+          <RatingControl
+            title={titleInfo}
+            summary={summary}
+            seasons={seasons}
+            now={now}
+          />
+          <ListControls
+            title={titleInfo}
+            summary={summary}
+            seasons={seasons}
+            now={now}
+          />
           <WhereToWatch options={title.watchability?.items} />
         </div>
       </section>
@@ -163,14 +173,21 @@ export default async function TitlePage({ params }: Props) {
         summary={summary}
       />
 
-      {recap && (
+      {recap ? (
         <RecapPanel
           title={titleInfo}
           recap={recap}
           seasons={seasons}
           now={now}
         />
-      )}
+      ) : title.isSeries ? (
+        <RequestRecapPanel
+          title={titleInfo}
+          seasonsCount={
+            new Set(airedEpisodes(seasons, now).map(([season]) => season)).size
+          }
+        />
+      ) : null}
 
       {/* Фильм из киновселенной: пересказ прошлых фильмов и общие герои */}
       {franchise ? (
@@ -190,15 +207,13 @@ export default async function TitlePage({ params }: Props) {
             {actors.map((actor) => (
               <li key={actor.id} className="flex flex-col gap-2">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-white/5">
-                  {actor.photo && (
-                    <Image
-                      src={actor.photo}
-                      alt={actor.name ?? ""}
-                      fill
-                      sizes="160px"
-                      className="object-cover"
-                    />
-                  )}
+                  <SafeImage
+                    src={actor.photo}
+                    alt={actor.name ?? ""}
+                    sizes="160px"
+                    className="object-cover"
+                    variant="person"
+                  />
                 </div>
                 <div className="text-sm">
                   <div className="font-semibold">

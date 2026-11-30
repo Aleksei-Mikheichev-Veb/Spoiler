@@ -70,8 +70,11 @@ export function RecapPanel({
   const parts = recap.seasons
     .filter((season) => season.season <= last[0])
     .map((season) => {
+      // Сезон целиком — если человек его досмотрел и мы пересказали все
+      // вышедшие серии. Иначе итог сезона описал бы только часть серий
       const complete =
-        season.season < last[0] || last[1] >= lastInSeason(season.season);
+        (season.season < last[0] || last[1] >= lastInSeason(season.season)) &&
+        season.episodes.length >= lastInSeason(season.season);
       const episodes = complete
         ? season.episodes
         : season.episodes.filter((episode) => episode.episode <= last[1]);
@@ -110,6 +113,9 @@ export function RecapPanel({
     : mark[0];
   const note = recap.seasonNotes?.find((item) => item.season === upcomingSeason);
 
+  const hasEnding = Boolean(ending?.ending);
+  const hasRemember = Boolean(remember?.length);
+
   return (
     <Shell>
       <p className="text-sm text-white/50">
@@ -136,7 +142,20 @@ export function RecapPanel({
 
       <LevelTabs level={level} onChange={setLevel} />
 
-      {remember?.length ? (
+      {hasEnding && ending ? (
+        <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4">
+          <h3 className="mb-2 font-semibold text-amber-400">
+            Чем закончился {ending.season} сезон
+          </h3>
+          <div className="flex flex-col gap-2 leading-relaxed text-white/85">
+            {ending.ending.split("\n\n").map((paragraph, index) => (
+              <p key={index}>
+                <RichText text={paragraph} known={known} />
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : hasRemember && remember ? (
         <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4">
           <h3 className="font-semibold text-amber-400">Важно помнить</h3>
           <p className="mb-3 text-xs text-white/45">{position}</p>
@@ -148,16 +167,7 @@ export function RecapPanel({
             ))}
           </ul>
         </div>
-      ) : ending && (
-        <div className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-4">
-          <h3 className="mb-2 font-semibold text-amber-400">
-            Чем закончился {ending.season} сезон
-          </h3>
-          <p className="leading-relaxed text-white/85">
-            <RichText text={ending.ending} known={known} />
-          </p>
-        </div>
-      )}
+      ) : null}
 
       <div className="flex flex-col gap-2">
         {parts.map(({ season, complete, episodes }, index) => (
@@ -204,7 +214,15 @@ export function RecapPanel({
         </p>
       )}
 
-      <FeedbackButton context={`«${title.name}»`} />
+      <FeedbackButton
+        context={`«${title.name}»`}
+        meta={{
+          titleId: title.id,
+          mark: watched
+            ? `S${mark[0]}E${mark[1]} (досмотрел)`
+            : `S${mark[0]}E${mark[1]} (остановился)`,
+        }}
+      />
 
       <p className="text-xs text-white/35">
         Пересказ подготовлен с помощью ИИ по материалам: {recap.sources.join("; ")}.

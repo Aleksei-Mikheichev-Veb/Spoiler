@@ -13,3 +13,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Перед тем как делать или править пересказ сериала или киновселенной
 (`data/recaps`, `data/franchises`), прочитай `docs/recaps.md` и следуй
 ему. Новые уроки дописывай туда же. Проверка: `npm run check:recaps`.
+Порядок шагов и инструменты — в скиле `.claude/skills/recap/SKILL.md`.

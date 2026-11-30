@@ -5,6 +5,8 @@
 // Форму, которой размечены разные герои (например, «Эйгон»), пропускает.
 // Форма размечается не раньше, чем её впервые разметили вручную: иначе
 // «Саурон» в 1 сезоне «Колец власти» стал бы ссылкой на Халбранда.
+// Имена из поля noAutoLink пересказа не трогает: там у героя есть
+// двойники, и неразмеченное имя — это не он.
 //
 // Запуск: node scripts/link-mentions.mjs          — показать, что изменится
 //         node scripts/link-mentions.mjs --write  — записать
@@ -63,8 +65,11 @@ for (const file of files) {
       }
     }
   }
+  // Имена двойников («Тёмная материя») скрипт не трогает — см. noAutoLink
+  const stems = data.noAutoLink ?? [];
   const forms = [...owners]
     .filter(([, ids]) => ids.size === 1)
+    .filter(([label]) => !stems.some((stem) => label.startsWith(stem)))
     .map(([label, ids]) => [label, [...ids][0]])
     .sort((a, b) => b[0].length - a[0].length);
   if (forms.length === 0) continue;

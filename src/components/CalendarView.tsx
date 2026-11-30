@@ -2,11 +2,11 @@
 
 // Раздел «Календарь»: что выходит из моих списков — серии сериалов
 // и премьеры фильмов, по дням
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PremieresResponse } from "@/app/api/premieres/route";
 import { CompanyFilter, EmptyNote } from "@/components/ListParts";
+import { SafeImage } from "@/components/SafeImage";
 import { dayLabel, startOfDay } from "@/lib/dates";
 import {
   useCompanyFilter,
@@ -149,7 +149,7 @@ export function CalendarView() {
               <h2 className="font-semibold text-amber-400 first-letter:uppercase">
                 {dayLabel(day, now)}
               </h2>
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {dayEvents.map((event) => (
                   <EventRow key={event.key} event={event} />
                 ))}
@@ -162,7 +162,7 @@ export function CalendarView() {
               <h2 className="font-semibold text-white/60">
                 Дата пока неизвестна
               </h2>
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {undated.map(({ item, text }) => (
                   <EventRow
                     key={item.id}
@@ -181,7 +181,7 @@ export function CalendarView() {
                   {recent.length}
                 </span>
               </summary>
-              <ul className="grid gap-2 px-3 pb-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-2 px-3 pb-3 sm:grid-cols-2">
                 {recent.map((event) => (
                   <EventRow
                     key={event.key}
@@ -201,21 +201,17 @@ export function CalendarView() {
 function EventRow({ event, day }: { event: CalendarEvent; day?: string }) {
   const { item } = event;
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         href={`/title/${item.id}`}
         className="flex items-center gap-3 rounded-xl border border-white/10 p-2.5 transition hover:border-white/25"
       >
         <div className="relative h-12 w-8 shrink-0 overflow-hidden rounded bg-white/5">
-          {item.posterUrl && (
-            <Image
-              src={item.posterUrl}
-              alt=""
-              fill
-              sizes="32px"
-              className="object-cover"
-            />
-          )}
+          <SafeImage
+            src={item.posterUrl}
+            sizes="32px"
+            className="object-cover"
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{item.name}</span>

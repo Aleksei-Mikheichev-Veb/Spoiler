@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { usableImage } from "@/lib/images";
 import type { WatchOption } from "@/lib/poiskkino";
 
@@ -30,17 +30,21 @@ export function WhereToWatch({ options }: { options?: WatchOption[] | null }) {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-xl border border-white/15 py-1.5 pl-1.5 pr-3 text-sm transition hover:border-white/40 hover:bg-white/5"
               >
-                {logo ? (
-                  <Image
-                    src={logo}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="size-6 rounded-md object-cover"
-                  />
-                ) : (
-                  <span className="size-6 rounded-md bg-white/10" />
-                )}
+                <SafeImage
+                  src={logo}
+                  width={24}
+                  height={24}
+                  variant="logo"
+                  className="size-6 rounded-md object-cover"
+                  fallback={
+                    <span
+                      aria-hidden="true"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-xs font-semibold text-white/50"
+                    >
+                      {option.name[0]?.toUpperCase()}
+                    </span>
+                  }
+                />
                 {option.name}
               </a>
             </li>

@@ -2,6 +2,7 @@
 // Токен бота и id чата хранятся только на сервере (переменные окружения).
 // POST /api/feedback  { type, text, context, page }
 import { NextResponse } from "next/server";
+import { sendTelegramMessage } from "@/lib/telegram";
 
 const MAX_TEXT = 2000;
 const MAX_SHORT = 300;
@@ -25,15 +26,6 @@ function field(value: unknown, max: number): string {
 }
 
 export async function POST(request: Request) {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) {
-    return NextResponse.json(
-      { error: "Отправка отзывов не настроена" },
-      { status: 503 },
-    );
-  }
-
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
   if (tooMany(ip)) {
     return NextResponse.json(
@@ -48,53 +40,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Пустое сообщение" }, { status: 400 });
   }
 
-  const message = [
+  const rawMeta =
+    body.meta && typeof body.meta === "object"
+      ? (body.meta as Record<string, unknown>)
+      : null;
+  const titleId =
+    typeof rawMeta?.titleId === "number"
+      ? String(rawMeta.titleId)
+      : field(rawMeta?.titleId, 40);
+  const mark = field(rawMeta?.mark, 100);
+  const metaLine = [
+    titleId && `ID: ${titleId}`,
+    mark && `метка: ${mark}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const header = [
     `📝 ${field(body.type, MAX_SHORT) || "Отзыв"}`,
     field(body.context, MAX_SHORT),
-    "",
-    text,
-    "",
-    field(body.page, MAX_SHORT),
-  ]
-    .filter((line, index) => line || index === 2 || index === 4)
-    .join("\n");
+    metaLine ? `📍 ${metaLine}` : "",
+  ].filter(Boolean);
+  const page = field(body.page, MAX_SHORT);
+  const message = [...header, "", text, ...(page ? ["", page] : [])].join("\n");
 
-  // Связь сервера с Telegram бывает нестабильной: если соединение
-  // не установилось, пробуем ещё раз (всего до трёх попыток)
-  let res: Response | null = null;
-  let lastCause = "нет ответа";
-  for (let attempt = 1; attempt <= 3 && !res; attempt++) {
-    try {
-      res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Без parse_mode: текст отзыва отправляем как есть, без разметки
-        body: JSON.stringify({ chat_id: chatId.trim(), text: message }),
-        signal: AbortSignal.timeout(12_000),
-      });
-    } catch (error) {
-      lastCause =
-        (error as { cause?: { code?: string } }).cause?.code ??
-        (error as Error).name;
-      console.error(`feedback: нет связи с Telegram, попытка ${attempt}`, lastCause);
-    }
-  }
-
-  if (!res) {
+  const result = await sendTelegramMessage(
+    message,
+    "feedback",
+    "Отправка отзывов не настроена",
+  );
+  if (!result.ok) {
     return NextResponse.json(
-      { error: `Сервер не смог связаться с Telegram (${lastCause})` },
-      { status: 502 },
-    );
-  }
-
-  if (!res.ok) {
-    // Telegram ответил отказом — его описание подскажет причину
-    const data = await res.json().catch(() => null);
-    const reason = data?.description ?? `код ${res.status}`;
-    console.error("feedback: Telegram отказал", reason);
-    return NextResponse.json(
-      { error: `Telegram не принял сообщение: ${reason}` },
-      { status: 502 },
+      { error: result.error },
+      { status: result.status },
     );
   }
   return NextResponse.json({ ok: true });

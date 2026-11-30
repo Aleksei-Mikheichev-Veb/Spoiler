@@ -43,3 +43,6 @@ next-env.d.ts
 
 # фото героев — скачиваются командой npm run photos (авторские права)
 /public/recaps/
+
+# источники и сборщики пересказов — npm run recap:fetch
+/tmp/
