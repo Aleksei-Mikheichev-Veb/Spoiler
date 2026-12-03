@@ -35,9 +35,10 @@ const HINT_PATTERNS = [
   /предвестник(?:ом|а|и|ов)?/gi,
 ];
 
-// Контроль объёма пересказа серии (без разметки [[id|…]])
+// Контроль объёма пересказа серии (без разметки [[id|…]]).
+// Верхняя граница мягкая: важные события никогда не вырезаем ради лимита.
 const MIN_EPISODE_CHARS = 250;
-const MAX_EPISODE_CHARS = 1500;
+const MAX_EPISODE_CHARS = 2200;
 
 // Регулярка для поиска будущего имени с учётом русских падежей
 function buildNamePattern(name) {
@@ -340,8 +341,34 @@ for (const file of files) {
     );
   }
 
+  // Сквозные линии («Общая картина»)
+  for (const thread of data.threads ?? []) {
+    const label = `линия ${thread.id} (${thread.title})`;
+    if (!thread.updates?.length) {
+      errors.push(`${label}: нет ни одного обновления`);
+      continue;
+    }
+    const lastUpdateFrom = thread.updates.at(-1).from;
+    if (thread.closedFrom && !isAfter(thread.closedFrom, lastUpdateFrom)) {
+      errors.push(
+        `${label}: closedFrom (${key(thread.closedFrom)}) не позже последнего обновления (${key(lastUpdateFrom)})`,
+      );
+    }
+    for (let i = 0; i < thread.updates.length; i++) {
+      const update = thread.updates[i];
+      if (i > 0 && !isAfter(update.from, thread.updates[i - 1].from)) {
+        errors.push(`${label}: обновления не по порядку (${key(update.from)})`);
+      }
+      if (!update.text) {
+        errors.push(`${label}: нет текста с ${key(update.from)}`);
+      } else {
+        checkText(update.text, `${label}, с ${key(update.from)}`, update.from);
+      }
+    }
+  }
+
   // Герой, которого нигде не упомянули, — скорее всего, опечатка в id
-  const allText = JSON.stringify(seasons);
+  const allText = JSON.stringify([seasons, data.threads ?? []]);
   for (const character of characters) {
     if (!allText.includes(`[[${character.id}|`)) {
       warnings.push(`${character.id}: ни разу не упомянут в тексте`);

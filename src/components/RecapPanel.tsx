@@ -116,6 +116,23 @@ export function RecapPanel({
   const hasEnding = Boolean(ending?.ending);
   const hasRemember = Boolean(remember?.length);
 
+  // Сквозные линии, тайны и правила мира — «Общая картина» к моменту last
+  const activeThreads = (recap.threads ?? [])
+    .map((thread) => {
+      if (thread.closedFrom && !isAfter(thread.closedFrom, last)) return null;
+      const update = thread.updates
+        .filter((item) => !isAfter(item.from, last))
+        .at(-1);
+      if (!update) return null;
+      const title =
+        thread.updates
+          .filter((item) => item.title && !isAfter(item.from, last))
+          .at(-1)?.title ?? thread.title;
+      const isNew = update.from[0] === last[0] && update.from[1] === last[1];
+      return { id: thread.id, title, text: update.text, isNew };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
   return (
     <Shell>
       <p className="text-sm text-white/50">
@@ -168,6 +185,40 @@ export function RecapPanel({
           </ul>
         </div>
       ) : null}
+
+      {activeThreads.length > 0 && (
+        <details
+          open
+          className="rounded-xl border border-white/15 bg-white/[0.03]"
+        >
+          <summary className="cursor-pointer px-4 py-3 font-semibold text-white">
+            {recap.threadsTitle || "Общая картина"}
+            <span className="ml-2 text-xs font-normal text-white/45">
+              что известно {position}
+            </span>
+          </summary>
+          <dl className="flex flex-col gap-3 px-4 pb-4">
+            {activeThreads.map((thread) => (
+              <div
+                key={thread.id}
+                className="flex flex-col gap-1 border-t border-white/10 pt-3 first:border-t-0 first:pt-0"
+              >
+                <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+                  <span>{thread.title}</span>
+                  {thread.isNew && (
+                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                      обновилось
+                    </span>
+                  )}
+                </dt>
+                <dd className="text-sm leading-relaxed text-white/80">
+                  <RichText text={thread.text} known={known} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
 
       <div className="flex flex-col gap-2">
         {parts.map(({ season, complete, episodes }, index) => (

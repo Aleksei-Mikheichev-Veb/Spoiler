@@ -105,10 +105,31 @@ export interface SeasonNote {
   text: string;
 }
 
+// Состояние сквозной сюжетной линии / тайны / правила мира на момент серии from.
+// Действует с серии from до следующего обновления (как CharacterSnapshot).
+export interface ThreadUpdate {
+  from: [season: number, episode: number];
+  text: string;
+  // Опционально: уточнённый заголовок линии после раскрытия
+  title?: string;
+}
+
+export interface StoryThread {
+  id: string;
+  title: string;
+  // С какой серии временная/сезонная линия считается закрытой и уходит из
+  // актуальной «Общей картины» (на серии развязки ещё видна, дальше скрывается)
+  closedFrom?: [season: number, episode: number];
+  updates: ThreadUpdate[];
+}
+
 export interface Recap {
   titleId: number;
   sources: string[];
   seasonNotes?: SeasonNote[];
+  // Заголовок блока сквозных линий (по умолчанию — «Общая картина»)
+  threadsTitle?: string;
+  threads?: StoryThread[];
   characters?: Character[];
   seasons: SeasonRecap[];
   // Имена, которые scripts/link-mentions.mjs не размечает сам: в сериале

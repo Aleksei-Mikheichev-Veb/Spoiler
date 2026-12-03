@@ -42,6 +42,13 @@ function* texts(data) {
       }
     }
   }
+  for (const thread of data.threads ?? []) {
+    for (const update of thread.updates ?? []) {
+      if (update.text) {
+        yield { holder: update, field: "text", boundary: update.from };
+      }
+    }
+  }
 }
 
 let total = 0;
