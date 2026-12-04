@@ -6,8 +6,12 @@ import { usableImage } from "@/lib/images";
 
 const API_URL = "https://api.poiskkino.dev";
 
-// Бесплатный тариф — 200 запросов в сутки, поэтому ответы кешируем на сутки.
+// Бесплатный тариф — 200 запросов в сутки, поэтому ответы кешируем:
+// сезоны, премьеры и поиск — на сутки; карточки тайтлов — на неделю;
+// роли актёров не меняются — на месяц.
 const CACHE_SECONDS = 60 * 60 * 24;
+const TITLE_CACHE_SECONDS = CACHE_SECONDS * 7;
+const ROLES_CACHE_SECONDS = CACHE_SECONDS * 30;
 
 export type TitleType =
   | "movie"
@@ -225,7 +229,11 @@ export async function searchTitles(query: string): Promise<SearchItem[]> {
 }
 
 export async function getTitle(id: number): Promise<Title> {
-  const title = await request<Title>(`/v1.5/movie/${id}`);
+  const title = await request<Title>(
+    `/v1.5/movie/${id}`,
+    {},
+    TITLE_CACHE_SECONDS,
+  );
   return {
     ...title,
     poster: cleanPoster(title.poster),
@@ -308,8 +316,8 @@ export async function getRoles(
       selectFields: ["id", "movies"],
       limit: personIds.length,
     },
-    // Роли не меняются, кешируем на неделю
-    CACHE_SECONDS * 7,
+    // Роли не меняются, кешируем на месяц
+    ROLES_CACHE_SECONDS,
   );
 
   const roles: Record<number, string> = {};

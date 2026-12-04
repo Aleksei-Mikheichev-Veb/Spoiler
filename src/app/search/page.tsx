@@ -33,6 +33,7 @@ export default async function SearchPage({
           <li key={item.id}>
             <Link
               href={`/title/${item.id}`}
+              prefetch={false}
               className="flex gap-4 rounded-xl border border-white/10 p-3 transition hover:border-amber-400/50 hover:bg-white/5"
             >
               <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-white/5">

@@ -93,6 +93,7 @@ export function HeaderSearch() {
               >
                 <Link
                   href={`/title/${item.id}`}
+                  prefetch={false}
                   onClick={() => {
                     setOpen(false);
                     setExpanded(false);

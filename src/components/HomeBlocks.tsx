@@ -91,6 +91,7 @@ export function HomeIntro() {
         </div>
         <Link
           href="/title/1316601"
+          prefetch={false}
           className="text-sm text-amber-400 underline-offset-4 hover:underline"
         >
           или посмотрите пример — «Дом Дракона» →

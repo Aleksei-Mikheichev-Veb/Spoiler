@@ -172,6 +172,7 @@ function FilmChain({
             ) : (
               <Link
                 href={`/title/${film.kpId}`}
+                prefetch={false}
                 className="block rounded-xl border border-white/10 px-3 py-1.5 text-sm text-white/70 transition hover:border-white/30 hover:text-white"
               >
                 {film.order}. {film.name}{" "}

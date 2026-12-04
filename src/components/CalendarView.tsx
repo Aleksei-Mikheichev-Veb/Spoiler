@@ -204,6 +204,7 @@ function EventRow({ event, day }: { event: CalendarEvent; day?: string }) {
     <li className="min-w-0">
       <Link
         href={`/title/${item.id}`}
+        prefetch={false}
         className="flex items-center gap-3 rounded-xl border border-white/10 p-2.5 transition hover:border-white/25"
       >
         <div className="relative h-12 w-8 shrink-0 overflow-hidden rounded bg-white/5">

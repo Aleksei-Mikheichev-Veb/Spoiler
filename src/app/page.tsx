@@ -50,7 +50,11 @@ export default async function Home() {
           <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-8">
             {premieres.map((item) => (
               <li key={item.id} className="w-32 shrink-0 snap-start sm:w-auto">
-                <Link href={`/title/${item.id}`} className="group flex flex-col gap-1.5">
+                <Link
+                  href={`/title/${item.id}`}
+                  prefetch={false}
+                  className="group flex flex-col gap-1.5"
+                >
                   <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-white/5">
                     <SafeImage
                       src={item.poster?.previewUrl}
@@ -102,6 +106,7 @@ export default async function Home() {
                     <li key={film.kpId}>
                       <Link
                         href={`/title/${film.kpId}`}
+                        prefetch={false}
                         className="block rounded-lg border border-white/10 px-3 py-1.5 text-sm text-white/75 transition hover:border-amber-400/60 hover:text-white"
                       >
                         {film.order}. {film.name}{" "}

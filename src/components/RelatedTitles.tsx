@@ -47,6 +47,7 @@ export function RelatedTitles({ items }: { items: RelatedItem[] }) {
               ) : (
                 <Link
                   href={`/title/${item.id}`}
+                  prefetch={false}
                   className="flex flex-col gap-2 transition hover:opacity-80"
                 >
                   {card}

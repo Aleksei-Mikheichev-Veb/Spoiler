@@ -244,6 +244,7 @@ export function RatingControl({
                       <Link
                         key={item.id}
                         href={`/title/${item.id}`}
+                        prefetch={false}
                         className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 pr-2.5 transition hover:border-amber-400/50"
                       >
                         <div className="relative h-10 w-7 shrink-0 overflow-hidden rounded-l-lg bg-white/10">
@@ -305,6 +306,7 @@ export function RatingControl({
                       >
                         <Link
                           href={`/title/${item.id}`}
+                          prefetch={false}
                           className="group flex flex-col gap-1"
                         >
                           <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-white/10">
@@ -446,6 +448,7 @@ function RatingModal({
                 <li key={item.id}>
                   <Link
                     href={`/title/${item.id}`}
+                    prefetch={false}
                     onClick={onClose}
                     className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 transition hover:border-amber-400/50"
                   >

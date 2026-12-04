@@ -76,16 +76,23 @@ export default async function TitlePage({ params }: Props) {
   const actors = (title.persons ?? [])
     .filter((person) => person.enProfession === "actor")
     .slice(0, 12);
-  const [{ seasons, now }, roles, recap, franchise, related] = await Promise.all([
-    loadSeasons(title),
-    // Без ролей страница всё равно полезна, поэтому ошибку не пробрасываем
-    getRoles(
-      title.id,
-      actors.map((actor) => actor.id),
-    ).catch(() => ({}) as Record<number, string>),
+  const [recap, franchise] = await Promise.all([
     title.isSeries ? getRecap(title.id) : null,
     title.isSeries ? null : getFranchiseByFilm(title.id),
-    getRelated(title),
+  ]);
+  // Роли актёров нужны только если у тайтла нет нашей базы персонажей и франшизы
+  const needRoles =
+    !franchise && !recap?.characters?.length && actors.length > 0;
+  const [{ seasons, now }, roles, related] = await Promise.all([
+    loadSeasons(title),
+    // Без ролей страница всё равно полезна, поэтому ошибку не пробрасываем
+    needRoles
+      ? getRoles(
+          title.id,
+          actors.map((actor) => actor.id),
+        ).catch(() => ({}) as Record<number, string>)
+      : ({} as Record<number, string>),
+    franchise ? [] : getRelated(title),
   ]);
   const titleInfo = {
     id: title.id,

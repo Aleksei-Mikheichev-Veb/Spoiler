@@ -50,6 +50,7 @@ export function SearchHistory({ query }: { query: string }) {
           >
             <Link
               href={`/title/${item.id}`}
+              prefetch={false}
               className="flex min-w-0 flex-1 items-center gap-3"
             >
               <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-md bg-white/5">
