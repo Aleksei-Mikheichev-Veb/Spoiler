@@ -9,7 +9,7 @@ export function RelatedTitles({ items }: { items: RelatedItem[] }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className="text-xl font-bold">Связанные фильмы и сериалы</h2>
-      <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+      <ul className="-mx-4 -mt-1 flex gap-3 overflow-x-auto px-4 pt-1 pb-2 sm:-mx-1 sm:px-1">
         {items.map((item) => {
           const card = (
             <>

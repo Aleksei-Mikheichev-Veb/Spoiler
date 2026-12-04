@@ -70,18 +70,19 @@ export function ListControls({
 
   function handleStatusClick(status: Status) {
     if (status === "done" && entry?.status !== "done") {
-      if (title.isSeries && progress?.season && progress?.episode) {
+      if (title.isSeries) {
+        const hasMark = Boolean(progress?.season && progress?.episode);
         const alreadyAtFinale = Boolean(
           lastAired &&
-            progress.watched &&
+            progress?.watched &&
             progress.season === lastAired[0] &&
             progress.episode === lastAired[1],
         );
-        if (!alreadyAtFinale) {
+        if (!alreadyAtFinale && (lastAired || hasMark)) {
           setConfirmDone(true);
           return;
         }
-      } else if (!title.isSeries && progress) {
+      } else if (progress) {
         // Фильм досмотрен — сбрасываем старую метку времени
         removeProgress(title.id);
       }
@@ -232,16 +233,23 @@ export function ListControls({
         </div>
         <button
           type="button"
-          onClick={() => removeFromLibrary(title.id)}
+          onClick={() => {
+            removeFromLibrary(title.id);
+            removeProgress(title.id);
+          }}
           className="self-start text-xs text-white/40 underline-offset-4 hover:text-white/70 hover:underline"
         >
           Убрать из списков
         </button>
       </div>
 
-      {confirmDone && progress?.season && progress?.episode && (
+      {confirmDone && (
         <ConfirmDoneModal
-          current={[progress.season, progress.episode]}
+          current={
+            progress?.season && progress?.episode
+              ? [progress.season, progress.episode]
+              : undefined
+          }
           lastAired={lastAired}
           hasUpcoming={hasUpcoming}
           onConfirmFinale={confirmMarkToFinale}
@@ -259,7 +267,7 @@ function ConfirmDoneModal({
   onConfirmFinale,
   onClose,
 }: {
-  current: [number, number];
+  current?: [number, number];
   lastAired?: [number, number];
   hasUpcoming: boolean;
   onConfirmFinale: () => void;
@@ -292,18 +300,23 @@ function ConfirmDoneModal({
             : "Отметить сериал как просмотренный?"}
         </h3>
         <div className="flex flex-col gap-2 text-sm leading-relaxed text-white/70">
-          <p>
-            Сейчас у вас стоит метка:{" "}
-            <span className="font-semibold text-white">
-              сезон {current[0]}, серия {current[1]}
-            </span>
-            .
-          </p>
+          {current && (
+            <p>
+              Сейчас у вас стоит метка:{" "}
+              <span className="font-semibold text-white">
+                сезон {current[0]}, серия {current[1]}
+              </span>
+              .
+            </p>
+          )}
           {finaleLabel ? (
             <p>
-              Метка перенесётся на последнюю вышедшую серию ({finaleLabel}).
-              {hasUpcoming &&
-                " Когда выйдут новые серии, мы покажем их в «Вышло новое»."}
+              {current
+                ? `Метка перенесётся на последнюю вышедшую серию (${finaleLabel}).`
+                : `Поставим метку на последнюю вышедшую серию (${finaleLabel}).`}
+              {hasUpcoming
+                ? " Когда выйдут новые серии, мы покажем их в «Вышло новое»."
+                : " Если выйдут новые серии, мы покажем их в «Вышло новое»."}
             </p>
           ) : (
             <p>Текущая метка будет сброшена.</p>
